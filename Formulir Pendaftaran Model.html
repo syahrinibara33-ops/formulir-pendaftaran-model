@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Formulir Pendaftaran Model</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #f2f2f2;
+    }
+    h2 {
+      color: #333;
+    }
+    form {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      max-width: 600px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    .gender {
+      margin-top: 5px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    #submitBtn {
+      background-color: #4CAF50;
+      color: white;
+    }
+    #resetBtn {
+      background-color: #f44336;
+      color: white;
+      margin-left: 10px;
+    }
+    #output {
+      margin-top: 30px;
+      background-color: #e7f3fe;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #ddd;
+    }
+    .action-btn {
+      margin-right: 5px;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .edit-btn {
+      background-color: #2196F3;
+      color: white;
+    }
+    .delete-btn {
+      background-color: #f44336;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Formulir Pendaftaran Model Fashion</h2>
+  <form id="modelForm">
+    <label>Nama Lengkap:
+      <input type="text" id="nama" placeholder="Masukkan nama lengkap">
+    </label>
+
+    <label>Usia:
+      <input type="number" id="usia" placeholder="Masukkan usia">
+    </label>
+
+    <label>Tinggi Badan (cm):
+      <input type="number" id="tinggi" placeholder="Masukkan tinggi badan">
+    </label>
+
+    <label>Berat Badan (kg):
+      <input type="number" id="berat" placeholder="Masukkan berat badan">
+    </label>
+
+    <label>Jenis Kelamin:</label>
+    <div class="gender">
+      <input type="radio" name="gender" value="Pria"> Pria
+      <input type="radio" name="gender" value="Wanita"> Wanita
+    </div>
+
+    <label>Pengalaman Modeling:
+      <select id="pengalaman">
+        <option value="">-- Pilih --</option>
+        <option value="Belum pernah">Belum pernah</option>
+        <option value="1–2 tahun">1–2 tahun</option>
+        <option value="3+ tahun">3+ tahun</option>
+      </select>
+    </label>
+
+    <label>Link Portfolio:
+      <input type="url" id="portfolio" placeholder="Masukkan link portfolio (Instagram/Drive)">
+    </label>
+
+    <button type="button" id="submitBtn">Kirim</button>
+    <button type="reset" id="resetBtn">Hapus</button>
+  </form>
+
+  <div id="output">
+    <h3>Daftar Model Terdaftar:</h3>
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>Usia</th>
+          <th>Tinggi</th>
+          <th>Berat</th>
+          <th>Gender</th>
+          <th>Pengalaman</th>
+          <th>Portfolio</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    let dataModels = [];
+    let editIndex = -1;
+
+    document.getElementById("submitBtn").addEventListener("click", function() {
+      const nama = document.getElementById("nama").value;
+      const usia = document.getElementById("usia").value;
+      const tinggi = document.getElementById("tinggi").value;
+      const berat = document.getElementById("berat").value;
+      const gender = document.querySelector('input[name="gender"]:checked');
+      const pengalaman = document.getElementById("pengalaman").value;
+      const portfolio = document.getElementById("portfolio").value;
+
+      if (!nama || !usia || !tinggi || !berat || !gender || !pengalaman || !portfolio) {
+        alert("Harap lengkapi semua data!");
+        return;
+      }
+
+      const model = {
+        nama,
+        usia,
+        tinggi,
+        berat,
+        gender: gender.value,
+        pengalaman,
+        portfolio
+      };
+
+      if (editIndex === -1) {
+        // CREATE
+        dataModels.push(model);
+      } else {
+        // UPDATE
+        dataModels[editIndex] = model;
+        editIndex = -1;
+      }
+
+      document.getElementById("modelForm").reset();
+      renderTable();
+    });
+
+    function renderTable() {
+      const tbody = document.querySelector("#dataTable tbody");
+      tbody.innerHTML = "";
+      dataModels.forEach((m, index) => {
+        const row = `
+          <tr>
+            <td>${m.nama}</td>
+            <td>${m.usia}</td>
+            <td>${m.tinggi} cm</td>
+            <td>${m.berat} kg</td>
+            <td>${m.gender}</td>
+            <td>${m.pengalaman}</td>
+            <td><a href="${m.portfolio}" target="_blank">Link</a></td>
+            <td>
+              <button class="action-btn edit-btn" onclick="editData(${index})">Edit</button>
+              <button class="action-btn delete-btn" onclick="deleteData(${index})">Hapus</button>
+            </td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+    }
+
+    function editData(index) {
+      const m = dataModels[index];
+      document.getElementById("nama").value = m.nama;
+      document.getElementById("usia").value = m.usia;
+      document.getElementById("tinggi").value = m.tinggi;
+      document.getElementById("berat").value = m.berat;
+      document.querySelector(`input[name="gender"][value="${m.gender}"]`).checked = true;
+      document.getElementById("pengalaman").value = m.pengalaman;
+      document.getElementById("portfolio").value = m.portfolio;
+      editIndex = index;
+    }
+
+    function deleteData(index) {
+      if (confirm("Yakin ingin menghapus data ini?")) {
+        dataModels.splice(index, 1);
+        renderTable();
+      }
+    }
+  </script>
+
+</body>
+</html>
